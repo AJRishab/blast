@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0A090F" />
+<title>BLAST — Vibe Coding Hackathon | RVS Institute of Technology</title>
+<meta name="description" content="BLAST is a solo, AI-assisted, build-it-live hackathon hosted by RVS Institute of Technology. One sitting, any stack, real results." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23FF5A3C'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Unbounded:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A090F;
+    --ink-2: #15131C;
+    --ink-3: #2A2733;
+    --ink-4: #3A3646;
+    --paper: #F4F2ED;
+    --muted: #9B96A8;
+    --ember: #FFB84D;
+    --blast: #FF5A3C;
+    --volt: #8B5CF6;
+    --circuit: #2DD4BF;
+
+    --font-display: 'Unbounded', sans-serif;
+    --font-body: 'Manrope', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; text-decoration: none; }
+  ul, ol, dl, dt, dd { list-style: none; margin: 0; padding: 0; }
+  h1, h2, h3 { font-family: var(--font-display); margin: 0; line-height: 1.1; }
+  p { margin: 0; }
+  button { font: inherit; }
+
+  :focus-visible { outline: 2px solid var(--circuit); outline-offset: 3px; }
+
+  .skip-link {
+    position: absolute; left: -999px; top: 0;
+    background: var(--paper); color: var(--ink);
+    padding: 0.75rem 1.25rem; border-radius: 8px; z-index: 300;
+    font-weight: 700;
+  }
+  .skip-link:focus { left: 1rem; top: 1rem; }
+
+  .container {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 2.5rem);
+  }
+
+  /* ---------- NAV ---------- */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem clamp(1.25rem, 4vw, 2.5rem);
+    background: rgba(10,9,15,0.35);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: background .3s ease, border-color .3s ease;
+  }
+  .nav.is-scrolled { background: rgba(10,9,15,0.88); border-bottom-color: var(--ink-3); }
+  .nav__logo { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; letter-spacing: 0.01em; display: flex; align-items: center; gap: 0.55rem; }
+  .nav__logo .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blast); box-shadow: 0 0 10px var(--blast); }
+
+  .nav__menu-wrap { display: flex; align-items: center; gap: 2rem; }
+  .nav__links { display: flex; align-items: center; gap: 2rem; font-size: 0.92rem; color: var(--muted); }
+  .nav__links a { transition: color .2s ease; }
+  .nav__links a:hover { color: var(--paper); }
+  .nav__cta {
+    display: inline-flex; align-items: center;
+    padding: 0.55rem 1.25rem; border-radius: 999px;
+    background: var(--paper); color: var(--ink);
+    font-weight: 700; font-size: 0.86rem;
+    transition: opacity .2s ease;
+  }
+  .nav__cta:hover { opacity: 0.82; }
+  .nav__toggle {
+    display: none; align-items: center; justify-content: center;
+    background: none; border: 1px solid var(--ink-3); border-radius: 8px;
+    padding: 0.45rem 0.6rem; color: var(--paper); cursor: pointer;
+  }
+
+  @media (max-width: 860px) {
+    .nav__menu-wrap {
+      position: fixed; top: 62px; left: 0; right: 0;
+      flex-direction: column; align-items: flex-start; gap: 1.35rem;
+      background: var(--ink-2); border-bottom: 1px solid var(--ink-3);
+      padding: 1.5rem clamp(1.25rem,4vw,2.5rem) 2rem;
+      transform: translateY(-8px); opacity: 0; pointer-events: none;
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .nav__menu-wrap.is-open { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .nav__links { flex-direction: column; align-items: flex-start; gap: 1.1rem; font-size: 1rem; }
+    .nav__toggle { display: inline-flex; }
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative;
+    min-height: 100vh; min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 7rem 1.5rem 4rem;
+    overflow: hidden;
+  }
+  .hero__glow {
+    position: absolute; top: 50%; left: 50%;
+    width: min(900px, 140vw); height: min(900px, 140vw);
+    transform: translate(-50%, -55%);
+    background: radial-gradient(circle at center, rgba(255,184,77,0.35), rgba(255,90,60,0.20) 35%, rgba(139,92,246,0.13) 60%, transparent 72%);
+    filter: blur(40px);
+    animation: pulse-glow 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.85; transform: translate(-50%, -55%) scale(1); }
+    50% { opacity: 1; transform: translate(-50%, -55%) scale(1.06); }
+  }
+  .hero__rings {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -52%);
+    width: min(760px, 130vw); height: min(760px, 130vw);
+    pointer-events: none;
+    animation: spin-slow 100s linear infinite;
+  }
+  @keyframes spin-slow { to { transform: translate(-50%, -52%) rotate(360deg); } }
+
+  .hero__content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+  .eyebrow {
+    font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--circuit); margin-bottom: 1.5rem;
+  }
+  .wordmark {
+    font-size: clamp(3.6rem, 16vw, 9.5rem);
+    font-weight: 900; letter-spacing: -0.02em;
+    background: linear-gradient(135deg, var(--ember) 0%, var(--blast) 45%, var(--volt) 100%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    margin-bottom: 0.75rem;
+  }
+  .hero__comment { font-family: var(--font-mono); color: var(--muted); font-size: clamp(0.9rem, 2vw, 1.05rem); margin-bottom: 1.75rem; }
+  .hero__comment .slash { color: var(--circuit); }
+  .hero__desc { max-width: 560px; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.15rem); margin-bottom: 2.5rem; }
+
+  .hero__meta { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 1.25rem 2.25rem; margin-bottom: 2.75rem; }
+  .hero__meta-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem; }
+  .hero__meta-item .label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .hero__meta-item .value { font-family: var(--font-mono); font-size: 0.92rem; color: var(--paper); font-weight: 600; }
+
+  .countdown {
+    border: 1px solid var(--ink-3); background: rgba(255,255,255,0.02);
+    border-radius: 14px; padding: 0.75rem 1.4rem;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+  }
+  .countdown .label { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+  .countdown .digits { font-family: var(--font-mono); font-size: clamp(1rem, 2.6vw, 1.3rem); font-weight: 600; color: var(--circuit); letter-spacing: 0.01em; }
+
+  .cta-row { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0.85rem 1.9rem; border-radius: 999px;
+    font-weight: 700; font-size: 0.95rem;
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease, color .2s ease;
+    border: 1px solid transparent; cursor: pointer;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn--primary { background: linear-gradient(120deg, var(--ember), var(--blast)); color: var(--ink); box-shadow: 0 8px 24px rgba(255,90,60,0.28); }
+  .btn--primary:hover { box-shadow: 0 12px 30px rgba(255,90,60,0.4); }
+  .btn--ghost { background: transparent; border-color: var(--ink-4); color: var(--paper); }
+  .btn--ghost:hover { border-color: var(--circuit); color: var(--circuit); }
+
+  .scroll-cue {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase;
+    color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  }
+  .scroll-cue__line { width: 1px; height: 28px; background: linear-gradient(var(--muted), transparent); animation: cue-move 2s ease-in-out infinite; }
+  @keyframes cue-move { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+  /* ---------- SHARED SECTION STYLES ---------- */
+  .section { padding: clamp(4.5rem, 9vw, 7.5rem) 0; border-top: 1px solid var(--ink-3); }
+  .section-eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.16em; color: var(--volt); text-transform: uppercase; margin-bottom: 1rem; }
+  .section-title { font-size: clamp(1.9rem, 4vw, 2.75rem); font-weight: 700; max-width: 720px; margin-bottom: 1.25rem; }
+  .section-desc { color: var(--muted); max-width: 620px; font-size: 1.05rem; margin-bottom: 3rem; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+  /* ---------- ABOUT / MANIFEST ---------- */
+  .manifest { background: var(--ink-2); border: 1px solid var(--ink-3); border-radius: 14px; overflow: hidden; }
+  .manifest__bar { display: flex; align-items: center; gap: 0.5rem; padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--ink-3); }
+  .manifest__dot { width: 10px; height: 10px; border-radius: 50%; }
+  .manifest__filename { margin-left: 0.75rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+  .manifest__body {
+    display: grid; grid-template-columns: 200px 1fr; gap: 0.9rem 1.5rem;
+    padding: 1.6rem clamp(1.25rem,3vw,2.25rem);
+    font-family: var(--font-mono); font-size: 0.92rem;
+  }
+  .manifest__key { color: var(--circuit); }
+  .manifest__val { color: var(--paper); }
+  .manifest__val .muted { color: var(--muted); }
+  .cursor-blink { display: inline-block; width: 8px; height: 1.1em; background: var(--circuit); vertical-align: -2px; animation: blink 1s step-end infinite; margin-left: 2px; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  @media (max-width: 640px) {
+    .manifest__body { grid-template-columns: 1fr; }
+    .manifest__key { font-weight: 700; }
+  }
+
+  /* ---------- TIMELINE ---------- */
+  .timeline__list { position: relative; padding-left: 2rem; }
+  .timeline__list::before { content: ''; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--ink-3); }
+  .timeline__item { position: relative; padding-bottom: 2.5rem; }
+  .timeline__item:last-child { padding-bottom: 0; }
+  .timeline__dot { position: absolute; left: -2rem; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--circuit); box-shadow: 0 0 0 4px rgba(45,212,191,0.15); }
+  .timeline__time { font-family: var(--font-mono); font-size: 0.82rem; color: var(--circuit); margin-bottom: 0.35rem; }
+  .timeline__title { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.35rem; }
+  .timeline__desc { color: var(--muted); font-size: 0.95rem; max-width: 480px; }
+
+  /* ---------- COORDINATORS ---------- */
+  .coord-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.5rem; }
+  .coord-card { background: var(--ink-2); border: 1px solid var(--ink-3); border-radius: 16px; padding: 2rem 1.5rem; text-align: center; transition: border-color .25s ease, transform .25s ease; }
+  .coord-card:hover { border-color: var(--volt); transform: translateY(-4px); }
+  .coord-avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 1.25rem; padding: 3px; background: linear-gradient(135deg, var(--ember), var(--blast), var(--volt)); }
+  .coord-avatar__inner { width: 100%; height: 100%; border-radius: 50%; background: var(--ink-2); display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .coord-role { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.14em; color: var(--circuit); text-transform: uppercase; margin-bottom: 0.6rem; }
+  .coord-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .coord-dept { color: var(--muted); font-size: 0.9rem; }
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta { position: relative; text-align: center; overflow: hidden; }
+  .final-cta__glow {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: min(700px, 120vw); height: min(700px, 120vw);
+    background: radial-gradient(circle, rgba(139,92,246,0.18), transparent 65%);
+    filter: blur(30px); pointer-events: none;
+  }
+  .final-cta__content { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; }
+  .final-cta__content .section-title { margin-left: auto; margin-right: auto; }
+  .final-cta__content .cta-row { margin-top: 2rem; }
+  .final-cta__fine { margin-top: 1.5rem; color: var(--muted); font-size: 0.88rem; font-family: var(--font-mono); }
+
+  /* ---------- FOOTER ---------- */
+  .footer { border-top: 1px solid var(--ink-3); padding: 2rem 0; }
+  .footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: 0.85rem; }
+  .footer__logo { font-family: var(--font-display); font-weight: 700; color: var(--paper); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#about">Skip to content</a>
+
+  <nav class="nav" id="siteNav">
+    <div class="nav__logo"><span class="dot" aria-hidden="true"></span>BLAST</div>
+    <div class="nav__menu-wrap" id="navMenu">
+      <ul class="nav__links">
+        <li><a href="#about">Brief</a></li>
+        <li><a href="#timeline">Timeline</a></li>
+        <li><a href="#coordinators">Coordinators</a></li>
+      </ul>
+      <a class="nav__cta" href="#register">Register</a>
+    </div>
+    <button class="nav__toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navMenu">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </nav>
+
+  <main>
+    <header class="hero" id="top">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <svg class="hero__rings" viewBox="0 0 400 400" aria-hidden="true">
+        <circle cx="200" cy="200" r="70" fill="none" stroke="#FFB84D" stroke-opacity="0.35" stroke-width="1"/>
+        <circle cx="200" cy="200" r="110" fill="none" stroke="#FF5A3C" stroke-opacity="0.28" stroke-width="1"/>
+        <circle cx="200" cy="200" r="150" fill="none" stroke="#8B5CF6" stroke-opacity="0.22" stroke-width="1"/>
+        <circle cx="200" cy="200" r="190" fill="none" stroke="#2DD4BF" stroke-opacity="0.14" stroke-width="1"/>
+      </svg>
+
+      <div class="hero__content">
+        <p class="eyebrow">RVS Institute of Technology presents</p>
+        <h1 class="wordmark">BLAST</h1>
+        <p class="hero__comment"><span class="slash">//</span> a vibe-coding hackathon</p>
+        <p class="hero__desc">Solo builders. Any stack. Your favorite AI copilot riding shotgun. One live session to turn an idea into something that actually runs.</p>
+
+        <div class="hero__meta">
+          <div class="hero__meta-item">
+            <span class="label">Date</span>
+            <span class="value"><!-- TODO: set real date --> [Event Date]</span>
+          </div>
+          <div class="hero__meta-item">
+            <span class="label">Venue</span>
+            <span class="value"><!-- TODO: set real venue --> [Venue / Campus]</span>
+          </div>
+          <div class="countdown" id="countdown">
+            <span class="label">T-minus</span>
+            <span class="digits" id="countdownDigits">--d --h --m --s</span>
+          </div>
+        </div>
+
+        <div class="cta-row">
+          <a href="#register" class="btn btn--primary">Register now</a>
+          <a href="#about" class="btn btn--ghost">See the brief</a>
+        </div>
+      </div>
+
+      <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><span class="scroll-cue__line"></span></div>
+    </header>
+
+    <section class="section about" id="about">
+      <div class="container">
+        <p class="section-eyebrow reveal">// the brief</p>
+        <h2 class="section-title reveal">Built live. Built solo. Built with AI.</h2>
+        <p class="section-desc reveal">BLAST isn't judged on team size or how long you've been planning — it's judged on what you can ship in one sitting, by yourself, with whatever tools help you think faster. Here's exactly what that means.</p>
+
+        <div class="manifest reveal">
+          <div class="manifest__bar" aria-hidden="true">
+            <span class="manifest__dot" style="background:var(--ember)"></span>
+            <span class="manifest__dot" style="background:var(--blast)"></span>
+            <span class="manifest__dot" style="background:var(--circuit)"></span>
+            <span class="manifest__filename">brief.cfg</span>
+          </div>
+          <dl class="manifest__body">
+            <dt class="manifest__key">team_size</dt>
+            <dd class="manifest__val">1 <span class="muted">— solo only</span></dd>
+
+            <dt class="manifest__key">format</dt>
+            <dd class="manifest__val">live build, single sitting</dd>
+
+            <dt class="manifest__key">stack</dt>
+            <dd class="manifest__val">any — html/css/js, react, next.js, vue, angular, flutter web</dd>
+
+            <dt class="manifest__key">ai_assist</dt>
+            <dd class="manifest__val">encouraged <span class="muted">— chatgpt, claude, cursor, copilot</span></dd>
+
+            <dt class="manifest__key">assets</dt>
+            <dd class="manifest__val">open-source libraries, icons &amp; royalty-free media, ok</dd>
+
+            <dt class="manifest__key">origin</dt>
+            <dd class="manifest__val">100% original <span class="muted">— no templates, no pre-built projects</span></dd>
+
+            <dt class="manifest__key">responsive</dt>
+            <dd class="manifest__val">required <span class="muted">— desktop and mobile</span></dd>
+
+            <dt class="manifest__key">status</dt>
+            <dd class="manifest__val">open for registration<span class="cursor-blink" aria-hidden="true"></span></dd>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section timeline" id="timeline">
+      <div class="container">
+        <p class="section-eyebrow reveal">// event day</p>
+        <h2 class="section-title reveal">How the day unfolds</h2>
+        <p class="section-desc reveal">A rough shape for the day — exact timings will be confirmed closer to the date.</p>
+
+        <ol class="timeline__list">
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [08:30 AM]</p>
+            <h3 class="timeline__title">Check-in &amp; kickoff</h3>
+            <p class="timeline__desc">Registration confirmation, ground rules, and a quick briefing before the clock starts.</p>
+          </li>
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [09:00 AM]</p>
+            <h3 class="timeline__title">Build window opens</h3>
+            <p class="timeline__desc">Every line of code starts from here — no pre-built projects, no head starts.</p>
+          </li>
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [01:00 PM]</p>
+            <h3 class="timeline__title">Midpoint checkpoint</h3>
+            <p class="timeline__desc">Optional check-in with mentors if you want a second pair of eyes on your build.</p>
+          </li>
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [05:00 PM]</p>
+            <h3 class="timeline__title">Submissions close</h3>
+            <p class="timeline__desc">Final builds are locked in. Late submissions won't be judged.</p>
+          </li>
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [05:30 PM]</p>
+            <h3 class="timeline__title">Judging &amp; demos</h3>
+            <p class="timeline__desc">Judges review each build against the brief. Decisions are final.</p>
+          </li>
+          <li class="timeline__item reveal">
+            <span class="timeline__dot" aria-hidden="true"></span>
+            <p class="timeline__time"><!-- TODO --> [07:00 PM]</p>
+            <h3 class="timeline__title">Results &amp; closing</h3>
+            <p class="timeline__desc">Winners announced, certificates out, BLAST wraps for the year.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section coordinators" id="coordinators">
+      <div class="container">
+        <p class="section-eyebrow reveal">// mission control</p>
+        <h2 class="section-title reveal">The people behind BLAST</h2>
+        <p class="section-desc reveal">Reach out to any of these coordinators before or during the event.</p>
+
+        <div class="coord-grid">
+          <div class="coord-card reveal">
+            <div class="coord-avatar">
+              <div class="coord-avatar__inner">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <p class="coord-role">Faculty coordinator</p>
+            <p class="coord-name"><!-- TODO: add name --> [Faculty Name]</p>
+            <p class="coord-dept"><!-- TODO: add dept --> [Department]</p>
+          </div>
+
+          <div class="coord-card reveal">
+            <div class="coord-avatar">
+              <div class="coord-avatar__inner">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <p class="coord-role">Student coordinator</p>
+            <p class="coord-name"><!-- TODO: add name --> [Student Name]</p>
+            <p class="coord-dept"><!-- TODO: add year/branch --> [Year · Branch]</p>
+          </div>
+
+          <div class="coord-card reveal">
+            <div class="coord-avatar">
+              <div class="coord-avatar__inner">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M4 20c0-4 3.5-6.5 8-6.5s8 2.5 8 6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <p class="coord-role">Student coordinator</p>
+            <p class="coord-name"><!-- TODO: add name --> [Student Name]</p>
+            <p class="coord-dept"><!-- TODO: add year/branch --> [Year · Branch]</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="final-cta" id="register">
+      <div class="final-cta__glow" aria-hidden="true"></div>
+      <div class="container final-cta__content">
+        <p class="section-eyebrow reveal">// last call</p>
+        <h2 class="section-title reveal">Got an idea and a few hours? That's the whole entry requirement.</h2>
+        <div class="cta-row reveal">
+          <!-- TODO: replace href with your real registration form link -->
+          <a href="#" class="btn btn--primary">Register now</a>
+        </div>
+        <p class="final-cta__fine reveal">Open to registered RVS students · Solo entries only · Registration closes [date]</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <span class="footer__logo">BLAST</span>
+      <span>A symposium hackathon by RVS Institute of Technology</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Sticky nav background on scroll
+      var nav = document.getElementById('siteNav');
+      function onScroll() {
+        if (window.scrollY > 40) nav.classList.add('is-scrolled');
+        else nav.classList.remove('is-scrolled');
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      // Mobile nav toggle
+      var toggle = document.getElementById('navToggle');
+      var menu = document.getElementById('navMenu');
+      toggle.addEventListener('click', function () {
+        var isOpen = menu.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', String(isOpen));
+      });
+      var menuLinks = menu.querySelectorAll('a');
+      for (var i = 0; i < menuLinks.length; i++) {
+        menuLinks[i].addEventListener('click', function () {
+          menu.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+        });
+      }
+
+      // Countdown — TODO: set this to your actual event start date/time
+      var EVENT_DATE = new Date('2026-08-22T09:00:00');
+      var digitsEl = document.getElementById('countdownDigits');
+      function pad(n) { return String(n).padStart(2, '0'); }
+      function updateCountdown() {
+        var diff = EVENT_DATE.getTime() - Date.now();
+        if (diff <= 0) {
+          digitsEl.textContent = 'LIVE NOW';
+          return;
+        }
+        var d = Math.floor(diff / 86400000);
+        var h = Math.floor((diff % 86400000) / 3600000);
+        var m = Math.floor((diff % 3600000) / 60000);
+        var s = Math.floor((diff % 60000) / 1000);
+        digitsEl.textContent = pad(d) + 'd ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      }
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      // Scroll reveal
+      var revealEls = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.15 });
+        revealEls.forEach(function (el) { io.observe(el); });
+      } else {
+        revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+      }
+    })();
+  </script>
+</body>
+</html>
